@@ -1,0 +1,58 @@
+{
+  "engine_mode": "distilbert",
+  "sample_count": 72,
+  "test_sample_count": 22,
+  "accuracy": 0.9091,
+  "macro_precision": 0.925,
+  "macro_recall": 0.9167,
+  "macro_f1": 0.9101,
+  "expected_calibration_error": 0.0731,
+  "per_class_metrics": {
+    "joy": {
+      "precision": 1.0,
+      "recall": 0.75,
+      "f1_score": 0.8571,
+      "support": 4
+    },
+    "sadness": {
+      "precision": 0.8,
+      "recall": 1.0,
+      "f1_score": 0.8889,
+      "support": 4
+    },
+    "anger": {
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1_score": 1.0,
+      "support": 3
+    },
+    "fear": {
+      "precision": 0.75,
+      "recall": 1.0,
+      "f1_score": 0.8571,
+      "support": 3
+    },
+    "love": {
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1_score": 1.0,
+      "support": 4
+    },
+    "surprise": {
+      "precision": 1.0,
+      "recall": 0.75,
+      "f1_score": 0.8571,
+      "support": 4
+    }
+  },
+  "reliability_bins": [
+    {
+      "bin_range": "0.80-1.00",
+      "count": 22,
+      "accuracy": 0.9091,
+      "confidence": 0.9822,
+      "calibration_gap": 0.0731
+    }
+  ],
+  "leak_free_verification": "Zero overlap verified via SHA-256 hash sets."
+}
