@@ -54,6 +54,57 @@ st.set_page_config(
     initial_sidebar_state="expanded",
 )
 
+# Read optional MOODMENTOR_API_URL from Streamlit Secrets if present
+try:
+    _secret_api = st.secrets.get("MOODMENTOR_API_URL")
+except Exception:
+    _secret_api = None
+if _secret_api and not os.environ.get("MOODMENTOR_API_URL"):
+    API_BASE_URL = str(_secret_api)
+    API_V1 = f"{API_BASE_URL}/api/v1"
+
+
+@st.cache_resource(show_spinner="Initializing MoodMentor AI & Security Engine...")
+def ensure_local_backend_running(base_url: str):
+    """Auto-start FastAPI backend on 127.0.0.1:8000 if not already running (e.g. Streamlit Cloud)."""
+    if "127.0.0.1:8000" not in base_url and "localhost:8000" not in base_url:
+        return None
+    try:
+        r = requests.get(f"{base_url}/health", timeout=1.5)
+        if r.status_code == 200:
+            return "external"
+    except Exception:
+        pass
+
+    import subprocess
+    import time
+
+    env = os.environ.copy()
+    try:
+        for secret_key in ("JWT_SECRET_KEY", "ENCRYPTION_KEY", "DATABASE_URL", "APP_ENV"):
+            if secret_key in st.secrets and secret_key not in env:
+                env[secret_key] = str(st.secrets[secret_key])
+    except Exception:
+        pass
+
+    proc = subprocess.Popen(
+        [sys.executable, "-m", "uvicorn", "app.main:app", "--host", "127.0.0.1", "--port", "8000", "--log-level", "warning"],
+        cwd=str(_PROJECT_ROOT),
+        env=env,
+    )
+
+    for _ in range(40):
+        try:
+            r = requests.get(f"{base_url}/health", timeout=1.0)
+            if r.status_code == 200:
+                return proc
+        except Exception:
+            time.sleep(0.5)
+    return proc
+
+
+ensure_local_backend_running(API_BASE_URL)
+
 # ==============================================================================
 # UNEXPECTED & UNIMAGINABLE UI: DARK COSMIC LUMINA, BREATHING AURA & HIGH CONTRAST
 # ==============================================================================
